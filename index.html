@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Aventura Estadística SST PRO</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: linear-gradient(to right, #dfe9f3, #ffffff);
+}
+
+h1 { color: #2c3e50; }
+
+#tablero {
+    display: grid;
+    grid-template-columns: repeat(5, 70px);
+    gap: 10px;
+    justify-content: center;
+    margin: 20px;
+}
+
+.casilla {
+    width: 70px;
+    height: 70px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+}
+
+/* Colores tipo imagen */
+.c1 { background: #f1c40f; }
+.c2 { background: #74b9ff; }
+.c3 { background: #ff7675; }
+.c4 { background: #55efc4; }
+.c5 { background: #fab1a0; }
+
+.jugador {
+    border: 4px solid black;
+}
+
+button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    border-radius: 10px;
+    background: #0984e3;
+    color: white;
+    font-size: 14px;
+}
+
+#preguntaBox {
+    margin-top: 20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🎲 Aventura Estadística en SST</h1>
+
+<p>Jugadores (máx 20):</p>
+<input type="number" id="numJugadores" min="1" max="20" value="2">
+<button onclick="iniciarJuego()">Iniciar Juego</button>
+
+<div id="tablero"></div>
+
+<h3 id="turno"></h3>
+<button onclick="lanzarDado()">🎲 Lanzar Dado</button>
+
+<p id="dado"></p>
+
+<div id="preguntaBox"></div>
+
+<script>
+
+let jugadores = [];
+let turno = 0;
+
+const preguntas = [
+{
+q:"¿Qué es la estadística?",
+op:["Ciencia de datos","Juego","Empresa"],
+r:0
+},
+{
+q:"Define población",
+op:["Parte","Total","Dato"],
+r:1
+},
+{
+q:"Define muestra",
+op:["Todo","Parte","Número"],
+r:1
+},
+{
+q:"Variables estadísticas",
+op:["Colores","Datos medibles","Personas"],
+r:1
+},
+{
+q:"Ejemplo en SST",
+op:["Edad","Color","Nombre"],
+r:0
+},
+{
+q:"Tipo de variable edad",
+op:["Cualitativa","Cuantitativa","Nominal"],
+r:1
+},
+{
+q:"Accidentes registrados",
+op:["Datos","Colores","Letras"],
+r:0
+},
+{
+q:"¿Para qué sirve?",
+op:["Jugar","Analizar","Dormir"],
+r:1
+},
+{
+q:"¿Población o muestra?",
+op:["Muestra","Dato","Error"],
+r:0
+},
+{
+q:"2+3+1+4+0=",
+op:["10","5","8"],
+r:0
+}
+];
+
+function iniciarJuego(){
+    let n = document.getElementById("numJugadores").value;
+    jugadores = [];
+
+    for(let i=0;i<n;i++){
+        jugadores.push({pos:0});
+    }
+
+    crearTablero();
+    mostrarTurno();
+}
+
+function crearTablero(){
+    let tablero = document.getElementById("tablero");
+    tablero.innerHTML = "";
+
+    for(let i=0;i<10;i++){
+        let casilla = document.createElement("div");
+        casilla.className = "casilla c" + ((i%5)+1);
+        casilla.id = "c"+i;
+        casilla.innerText = i+1;
+        tablero.appendChild(casilla);
+    }
+
+    actualizarJugadores();
+}
+
+function actualizarJugadores(){
+    document.querySelectorAll(".casilla").forEach(c=>c.classList.remove("jugador"));
+
+    jugadores.forEach(j=>{
+        document.getElementById("c"+j.pos).classList.add("jugador");
+    });
+}
+
+function mostrarTurno(){
+    document.getElementById("turno").innerText = "Turno jugador " + (turno+1);
+}
+
+function lanzarDado(){
+    let dado = Math.floor(Math.random()*3)+1;
+    document.getElementById("dado").innerText = "Sacó: " + dado;
+
+    let jugador = jugadores[turno];
+    jugador.pos += dado;
+
+    if(jugador.pos >= 9){
+        jugador.pos = 9;
+        actualizarJugadores();
+        alert("🏆 Jugador " + (turno+1) + " ganó!");
+        return;
+    }
+
+    actualizarJugadores();
+    mostrarPregunta(jugador.pos);
+}
+
+function mostrarPregunta(pos){
+    let p = preguntas[pos];
+    let box = document.getElementById("preguntaBox");
+
+    box.innerHTML = "<h3>"+p.q+"</h3>";
+
+    p.op.forEach((op,i)=>{
+        let btn = document.createElement("button");
+        btn.innerText = op;
+        btn.onclick = ()=>responder(i, p.r);
+        box.appendChild(btn);
+    });
+}
+
+function responder(sel, correcta){
+    let jugador = jugadores[turno];
+
+    if(sel === correcta){
+        alert("✅ Correcto");
+    }else{
+        alert("❌ Incorrecto, retrocedes");
+        jugador.pos--;
+        if(jugador.pos < 0) jugador.pos = 0;
+    }
+
+    actualizarJugadores();
+    turno++;
+    if(turno >= jugadores.length) turno = 0;
+
+    mostrarTurno();
+    document.getElementById("preguntaBox").innerHTML="";
+}
+
+</script>
+
+</body>
+  </html>
